@@ -13,6 +13,7 @@ test = [
     "pytest-homeassistant-custom-component",
     "pytest-cov",
     "pytest-httpx",
+    "tzdata",
     "enea-outages==0.6.1",
     "zeroconf",
     "black",
