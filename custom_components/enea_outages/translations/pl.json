@@ -40,6 +40,12 @@
             },
             "unplanned_outages_summary": {
                 "name": "Podsumowanie nieplanowanych wyłączeń"
+            },
+            "last_update_planned": {
+                "name": "Ostatnia aktualizacja planowane"
+            },
+            "last_update_unplanned": {
+                "name": "Ostatnia aktualizacja awarie"
             }
         },
         "binary_sensor": {

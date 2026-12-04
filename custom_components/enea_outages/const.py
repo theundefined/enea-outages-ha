@@ -21,6 +21,10 @@ DEFAULT_REGION = "Poznań"
 DEFAULT_PLANNED_SCAN_INTERVAL = 3600  # 1 hour
 DEFAULT_UNPLANNED_SCAN_INTERVAL = 600  # 10 minutes
 
+ATTR_LAST_ATTEMPT = "last_attempt"
+ATTR_LAST_ERROR = "last_error"
+ATTR_LAST_UPDATE_OK = "last_update_ok"
+
 ATTR_OUTAGE_TYPE = "outage_type"
 ATTR_DESCRIPTION = "description"
 ATTR_START_TIME = "start_time"

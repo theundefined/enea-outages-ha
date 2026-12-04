@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from enea_outages.client import EneaOutagesClient
 from enea_outages.models import Outage, OutageType
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_AREA,
@@ -47,6 +48,12 @@ class EneaOutagesOutageTypeCoordinator(DataUpdateCoordinator):
         self.key = key
         self.region, self.area, self.city = key
         self.outage_type = outage_type
+        # Timestamps of the last fetch attempt and of the last *successful* fetch. Unlike the
+        # entity state, these change on every poll even when the outage list stays identical,
+        # so they can back an honest "last update" sensor.
+        self.last_attempt_utc: datetime | None = None
+        self.last_success_utc: datetime | None = None
+        self.last_error: str | None = None
         update_interval = (
             DEFAULT_PLANNED_SCAN_INTERVAL if outage_type == OutageType.PLANNED else DEFAULT_UNPLANNED_SCAN_INTERVAL
         )
@@ -64,12 +71,17 @@ class EneaOutagesOutageTypeCoordinator(DataUpdateCoordinator):
 
     async def _async_update_data(self) -> list[Outage]:
         """Fetch data from Enea API for the specific outage type."""
+        self.last_attempt_utc = dt_util.utcnow()
         try:
-            return await self.hass.async_add_executor_job(self._fetch_outages)
+            data = await self.hass.async_add_executor_job(self._fetch_outages)
         except Exception as err:
+            self.last_error = str(err) or err.__class__.__name__
             raise UpdateFailed(
                 f"Error communicating with Enea API for {self.outage_type.name} in {self.region}: {err}"
             ) from err
+        self.last_error = None
+        self.last_success_utc = self.last_attempt_utc
+        return data
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
