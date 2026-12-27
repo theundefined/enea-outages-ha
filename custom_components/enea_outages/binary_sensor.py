@@ -80,6 +80,14 @@ class EneaOutagesActiveBinarySensor(CoordinatorEntity, BinarySensorEntity):
         self._attr_device_info = build_device_info(config_entry)
 
     @property
+    def available(self) -> bool:
+        """Return true only if the last update of both coordinators succeeded.
+
+        A failed coordinator keeps its previous data, so the state would be based on stale outages.
+        """
+        return super().available and self._unplanned_coordinator.last_update_success
+
+    @property
     def is_on(self) -> bool | None:
         """Return true if the binary sensor is on."""
         # Outage start/end times are naive Poland local time; compare against "now" in that

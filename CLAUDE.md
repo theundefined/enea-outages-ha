@@ -16,6 +16,9 @@ coordinator model. Do not reimplement scraping logic here — if outage data loo
 Install (editable, with test/lint extras):
 ```bash
 pip install -e .[test]
+# Home Assistant pins its dependencies only in a constraints file; without this step pip leaves newer,
+# incompatible ones (e.g. habluetooth 10, which breaks every test)
+pip install -e .[test] -c "$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent)')/package_constraints.txt"
 ```
 
 Run tests (must scope to `tests/` — see gotcha below):
@@ -75,7 +78,8 @@ substring check.
 *unplanned* coordinator's updates in `async_added_to_hass` via `async_on_remove(unplanned_coordinator.
 add_listener(...))`, since a `CoordinatorEntity` can only natively track one coordinator. It's "on" if any
 planned outage's `[start_time, end_time]` window contains `now`, or any unplanned outage's `end_time` is still
-in the future (unplanned outages have no known `start_time`).
+in the future (unplanned outages have no known `start_time`). It is available only if the last update of *both*
+coordinators succeeded, because a failed coordinator keeps its old data.
 
 **Manual refresh service.** `enea_outages.update` (registered in `async_setup_entry`, defined as a no-op schema
 in `services.yaml`) walks *all* coordinators for *all* regions, not just the calling entry's — it's a global

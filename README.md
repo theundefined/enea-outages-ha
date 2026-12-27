@@ -9,7 +9,7 @@ Ta integracja dla Home Assistant dostarcza sensory do monitorowania planowanych 
 *   Monitorowanie liczby planowanych wyłączeń.
 *   Monitorowanie liczby nieplanowanych wyłączeń.
 *   Dostarczanie podsumowania nadchodzących/obecnych wyłączeń.
-*   Sensor binarny wskazujący, czy w danym momencie jakakolwiek przerwa jest aktywna dla skonfigurowanej lokalizacji.
+*   Sensor binarny wskazujący, czy w danym momencie jakakolwiek przerwa jest aktywna dla skonfigurowanej lokalizacji. Jest niedostępny (`unavailable`), gdy nie udało się ostatnie pobranie planowanych lub nieplanowanych wyłączeń.
 *   Konfigurowalne interwały skanowania dla planowanych i nieplanowanych wyłączeń.
 *   Wsparcie dla wielu konfiguracji lokalizacji (oddziałów, rejonów, miejscowości i ulic).
 *   Pomijanie wyłączeń odwołanych i awarii już usuniętych (wymaga wersji biblioteki `enea-outages`, która je oznacza).
@@ -44,6 +44,7 @@ Integrację można zainstalować za pomocą HACS (Home Assistant Community Store
     *   Sensory z liczbą planowanych i nieplanowanych wyłączeń.
     *   Sensory z podsumowaniem planowanych i nieplanowanych wyłączeń.
     *   Sensor binarny wskazujący, czy jakakolwiek przerwa jest aktywna.
+    *   Sensory diagnostyczne z czasem ostatniego udanego pobrania danych, osobno dla planowanych i nieplanowanych wyłączeń. Atrybuty `last_attempt`, `last_update_ok` i `last_error` opisują ostatnią próbę, także nieudaną.
 
 ## Usługi
 
@@ -71,7 +72,7 @@ This Home Assistant integration provides sensors to monitor planned and unplanne
 *   Monitor count of planned outages.
 *   Monitor count of unplanned outages.
 *   Provide summary of upcoming/current outages.
-*   Binary sensor indicating if any outage is currently active for the configured location.
+*   Binary sensor indicating if any outage is currently active for the configured location. It is `unavailable` when the last update of planned or unplanned outages failed.
 *   Configurable scan intervals for planned and unplanned outages.
 *   Supports multiple locations (branches, areas, cities and streets).
 *   Skip cancelled outages and already resolved failures (requires a version of the `enea-outages` library which flags them).
@@ -106,6 +107,7 @@ This integration can be installed via HACS (Home Assistant Community Store).
     *   Sensors for planned and unplanned outage counts.
     *   Sensors for planned and unplanned outage summaries.
     *   A binary sensor indicating if any outage is active.
+    *   Diagnostic sensors with the time of the last successful data fetch, separately for planned and unplanned outages. The `last_attempt`, `last_update_ok` and `last_error` attributes describe the last attempt, including a failed one.
 
 ## Services
 
