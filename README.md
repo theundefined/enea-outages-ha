@@ -43,6 +43,7 @@ Integrację można zainstalować za pomocą HACS (Home Assistant Community Store
     *   Sensory z liczbą planowanych i nieplanowanych wyłączeń.
     *   Sensory z podsumowaniem planowanych i nieplanowanych wyłączeń.
     *   Sensor binarny wskazujący, czy jakakolwiek przerwa jest aktywna.
+    *   Sensory diagnostyczne z czasem ostatniego udanego pobrania danych, osobno dla planowanych i nieplanowanych wyłączeń. Atrybuty `last_attempt`, `last_update_ok` i `last_error` opisują ostatnią próbę, także nieudaną.
 
 ## Usługi
 
@@ -104,6 +105,7 @@ This integration can be installed via HACS (Home Assistant Community Store).
     *   Sensors for planned and unplanned outage counts.
     *   Sensors for planned and unplanned outage summaries.
     *   A binary sensor indicating if any outage is active.
+    *   Diagnostic sensors with the time of the last successful data fetch, separately for planned and unplanned outages. The `last_attempt`, `last_update_ok` and `last_error` attributes describe the last attempt, including a failed one.
 
 ## Services
 
