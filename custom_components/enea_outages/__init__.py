@@ -76,6 +76,9 @@ class EneaOutagesOutageTypeCoordinator(DataUpdateCoordinator):
             data = await self.hass.async_add_executor_job(self._fetch_outages)
         except Exception as err:
             self.last_error = str(err) or err.__class__.__name__
+            if not self.last_update_success:
+                # Home Assistant notifies the listeners only about the first failure in a series.
+                self.async_update_listeners()
             raise UpdateFailed(
                 f"Error communicating with Enea API for {self.outage_type.name} in {self.region}: {err}"
             ) from err

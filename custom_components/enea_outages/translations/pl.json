@@ -42,10 +42,10 @@
                 "name": "Podsumowanie nieplanowanych wyłączeń"
             },
             "last_update_planned": {
-                "name": "Ostatnia aktualizacja planowane"
+                "name": "Ostatnia aktualizacja planowanych wyłączeń"
             },
             "last_update_unplanned": {
-                "name": "Ostatnia aktualizacja awarie"
+                "name": "Ostatnia aktualizacja nieplanowanych wyłączeń"
             }
         },
         "binary_sensor": {

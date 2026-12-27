@@ -4,8 +4,10 @@ from datetime import datetime
 from unittest.mock import patch
 
 import pytest
-from enea_outages.models import Outage
+from enea_outages.models import Outage, OutageType
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.enea_outages.const import CONF_REGION, CONF_STREET, DOMAIN
@@ -173,3 +175,64 @@ async def test_sensors_no_outages(hass: HomeAssistant) -> None:
         assert unplanned_summary_sensor.state == "Brak"
         assert "outages" in unplanned_summary_sensor.attributes
         assert len(unplanned_summary_sensor.attributes["outages"]) == 0
+
+
+LAST_UPDATE_SENSORS = {
+    OutageType.PLANNED: "sensor.enea_outages_poznan_planned_outages_last_update",
+    OutageType.UNPLANNED: "sensor.enea_outages_poznan_unplanned_outages_last_update",
+}
+
+
+@pytest.mark.asyncio
+async def test_last_update_sensors(hass: HomeAssistant, freezer) -> None:
+    """Test the last update sensors through successful polls and a series of failures."""
+    with patch(
+        "enea_outages.client.EneaOutagesClient.get_outages_for_department", autospec=True, return_value=[]
+    ) as mock_get_outages:
+        freezer.move_to("2025-12-01T08:00:00+00:00")
+        config_entry = MockConfigEntry(domain=DOMAIN, data={CONF_REGION: "Poznań"}, entry_id="test-last-update")
+        config_entry.add_to_hass(hass)
+        await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+        coordinators = hass.data[DOMAIN][config_entry.entry_id]
+
+        async def poll(time: str, outage_type: OutageType, error: Exception | None = None):
+            freezer.move_to(f"2025-12-01T{time}+00:00")
+            mock_get_outages.side_effect = error
+            await coordinators[outage_type].async_refresh()
+            await hass.async_block_till_done()
+            return hass.states.get(LAST_UPDATE_SENSORS[outage_type])
+
+        for outage_type, entity_id in LAST_UPDATE_SENSORS.items():
+            state = hass.states.get(entity_id)
+            assert state.state == "2025-12-01T08:00:00+00:00"
+            assert state.attributes["last_attempt"] == "2025-12-01T08:00:00+00:00"
+            assert state.attributes["last_update_ok"] is True
+            assert state.attributes["last_error"] is None
+            assert er.async_get(hass).async_get(entity_id).entity_category is EntityCategory.DIAGNOSTIC
+
+        # The time moves on every successful poll, also when the outage list stays the same.
+        state = await poll("08:10:00", OutageType.UNPLANNED)
+        assert state.state == "2025-12-01T08:10:00+00:00"
+
+        # Every failure in a series is reported, not only the first one.
+        for time, message in (("08:20:00", "first"), ("08:30:00", "second"), ("08:40:00", "third")):
+            state = await poll(time, OutageType.UNPLANNED, ValueError(message))
+            assert state.state == "2025-12-01T08:10:00+00:00"
+            assert state.attributes["last_attempt"] == f"2025-12-01T{time}+00:00"
+            assert state.attributes["last_update_ok"] is False
+            assert state.attributes["last_error"] == message
+
+        # An error without a message is reported by its class name.
+        state = await poll("08:50:00", OutageType.UNPLANNED, TimeoutError())
+        assert state.attributes["last_error"] == "TimeoutError"
+
+        # The other outage type is not affected.
+        state = hass.states.get(LAST_UPDATE_SENSORS[OutageType.PLANNED])
+        assert state.state == "2025-12-01T08:00:00+00:00"
+        assert state.attributes["last_update_ok"] is True
+
+        state = await poll("09:00:00", OutageType.UNPLANNED)
+        assert state.state == "2025-12-01T09:00:00+00:00"
+        assert state.attributes["last_update_ok"] is True
+        assert state.attributes["last_error"] is None

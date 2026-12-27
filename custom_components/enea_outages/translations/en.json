@@ -42,10 +42,10 @@
                 "name": "Unplanned Outages Summary"
             },
             "last_update_planned": {
-                "name": "Last update planned"
+                "name": "Planned Outages Last Update"
             },
             "last_update_unplanned": {
-                "name": "Last update unplanned"
+                "name": "Unplanned Outages Last Update"
             }
         },
         "binary_sensor": {
