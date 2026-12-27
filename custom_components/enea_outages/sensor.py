@@ -25,7 +25,7 @@ from .const import (
     CONF_STREET,
     DOMAIN,
 )
-from .entity import build_device_info
+from .entity import build_device_info, relevant_outages
 
 if TYPE_CHECKING:
     from . import EneaOutagesOutageTypeCoordinator
@@ -202,11 +202,7 @@ class EneaOutagesBaseSensor(CoordinatorEntity, SensorEntity):
         entry for this region (see COORDINATORS in __init__.py), so callers that sort this
         list in place must not mutate the coordinator's cached data.
         """
-        all_outages = self.coordinator.data
-
-        if self._street:
-            return [o for o in all_outages if self._street.lower() in o.description.lower()]
-        return list(all_outages)
+        return relevant_outages(self.coordinator.data, self._street)
 
     @property
     def _sorted_outages(self) -> list[Outage]:
@@ -260,7 +256,10 @@ class EneaOutagesSummarySensor(EneaOutagesBaseSensor):
         if self._outage_type == OutageType.PLANNED:
             next_outage = outages[0]
             start_time_str = next_outage.start_time.strftime("%Y-%m-%d %H:%M") if next_outage.start_time else "Nieznany"
-            end_time_str = next_outage.end_time.strftime("%H:%M") if next_outage.end_time else "Nieznany"
+            end_time_str = "Nieznany"
+            if next_outage.end_time:
+                same_day = next_outage.start_time and next_outage.start_time.date() == next_outage.end_time.date()
+                end_time_str = next_outage.end_time.strftime("%H:%M" if same_day else "%Y-%m-%d %H:%M")
             return f"Od: {start_time_str} do: {end_time_str} ({next_outage.description})"
         else:  # Unplanned
             current_outage = outages[0]

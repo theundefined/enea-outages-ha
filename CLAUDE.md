@@ -68,8 +68,9 @@ loop.
 **Entities read directly from `coordinator.data`, filtered by street at render time.** Sensors/binary sensor
 don't store their own outage lists; `EneaOutagesBaseSensor._outages_data` (sensor.py) and
 `EneaOutagesActiveBinarySensor._filter_outages` (binary_sensor.py) both re-filter the *shared* coordinator's
-current `list[Outage]` by substring-matching `street.lower()` against `outage.description.lower()` on every
-access. There's no dedicated street/address field on `Outage` — street matching is always a description
+current `list[Outage]` with `relevant_outages()` (entity.py) on every access: it drops outages flagged
+`cancelled`/`resolved` (read with `getattr`, as `enea-outages` 0.6.1 doesn't have these fields) and
+substring-matches `street.lower()` against `outage.description.lower()`. There's no dedicated street/address field on `Outage` — street matching is always a description
 substring check.
 
 **The binary sensor listens to both coordinators.** `EneaOutagesActiveBinarySensor` is constructed against the
