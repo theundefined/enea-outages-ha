@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from enea_outages.models import Outage
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.entity import DeviceInfo
 
@@ -27,3 +28,17 @@ def build_device_info(config_entry: ConfigEntry) -> DeviceInfo:
         model="Enea Outages Monitor",
         manufacturer="Enea Operator",
     )
+
+
+def relevant_outages(outages: list[Outage], street: str | None) -> list[Outage]:
+    """Return a new list of outages for the street, without cancelled and resolved ones.
+
+    The cancelled/resolved flags are missing in enea-outages 0.6.1 and older.
+    """
+    return [
+        outage
+        for outage in outages
+        if not getattr(outage, "cancelled", False)
+        and not getattr(outage, "resolved", False)
+        and (not street or street.lower() in outage.description.lower())
+    ]

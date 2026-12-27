@@ -16,7 +16,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import CONF_REGION, CONF_STREET, DOMAIN, ENEA_TIME_ZONE
-from .entity import build_device_info
+from .entity import build_device_info, relevant_outages
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -102,10 +102,8 @@ class EneaOutagesActiveBinarySensor(CoordinatorEntity, BinarySensorEntity):
         return False
 
     def _filter_outages(self, all_outages: list[Outage]) -> list[Outage]:
-        """Filter outages by street if provided."""
-        if self._street:
-            return [o for o in all_outages if self._street.lower() in o.description.lower()]
-        return all_outages
+        """Drop cancelled and resolved outages and filter by street if provided."""
+        return relevant_outages(all_outages, self._street)
 
     @callback
     def _handle_coordinator_update(self) -> None:

@@ -12,6 +12,7 @@ Ta integracja dla Home Assistant dostarcza sensory do monitorowania planowanych 
 *   Sensor binarny wskazujący, czy w danym momencie jakakolwiek przerwa jest aktywna dla skonfigurowanej lokalizacji.
 *   Konfigurowalne interwały skanowania dla planowanych i nieplanowanych wyłączeń.
 *   Wsparcie dla wielu konfiguracji lokalizacji (oddziałów, rejonów, miejscowości i ulic).
+*   Pomijanie wyłączeń odwołanych i awarii już usuniętych (wymaga wersji biblioteki `enea-outages`, która je oznacza).
 *   Tłumaczenia na język angielski i polski.
 
 ## Instalacja
@@ -73,6 +74,7 @@ This Home Assistant integration provides sensors to monitor planned and unplanne
 *   Binary sensor indicating if any outage is currently active for the configured location.
 *   Configurable scan intervals for planned and unplanned outages.
 *   Supports multiple locations (branches, areas, cities and streets).
+*   Skip cancelled outages and already resolved failures (requires a version of the `enea-outages` library which flags them).
 *   Translated to English and Polish.
 
 ## Installation
