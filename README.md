@@ -9,7 +9,7 @@ Ta integracja dla Home Assistant dostarcza sensory do monitorowania planowanych 
 *   Monitorowanie liczby planowanych wyłączeń.
 *   Monitorowanie liczby nieplanowanych wyłączeń.
 *   Dostarczanie podsumowania nadchodzących/obecnych wyłączeń.
-*   Sensor binarny wskazujący, czy w danym momencie jakakolwiek przerwa jest aktywna dla skonfigurowanej lokalizacji.
+*   Sensor binarny wskazujący, czy w danym momencie jakakolwiek przerwa jest aktywna dla skonfigurowanej lokalizacji. Jest niedostępny (`unavailable`), gdy nie udało się ostatnie pobranie planowanych lub nieplanowanych wyłączeń.
 *   Konfigurowalne interwały skanowania dla planowanych i nieplanowanych wyłączeń.
 *   Wsparcie dla wielu konfiguracji lokalizacji (oddziałów, rejonów, miejscowości i ulic).
 *   Tłumaczenia na język angielski i polski.
@@ -70,7 +70,7 @@ This Home Assistant integration provides sensors to monitor planned and unplanne
 *   Monitor count of planned outages.
 *   Monitor count of unplanned outages.
 *   Provide summary of upcoming/current outages.
-*   Binary sensor indicating if any outage is currently active for the configured location.
+*   Binary sensor indicating if any outage is currently active for the configured location. It is `unavailable` when the last update of planned or unplanned outages failed.
 *   Configurable scan intervals for planned and unplanned outages.
 *   Supports multiple locations (branches, areas, cities and streets).
 *   Translated to English and Polish.

@@ -14,10 +14,10 @@ jobs:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
 
@@ -26,6 +26,10 @@ jobs:
         python -m pip install --upgrade pip
         pip install ruff black
         pip install .[test]
+        # Home Assistant pins its dependencies only in a constraints file. Without it pip picks
+        # newer, incompatible ones (habluetooth 10 breaks every test).
+        ha_dir=$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent)')
+        pip install .[test] -c "$ha_dir/package_constraints.txt"
 
     - name: Lint with ruff
       run: |
