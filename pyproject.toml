@@ -14,7 +14,7 @@ test = [
     "pytest-cov",
     "pytest-httpx",
     "tzdata",
-    "enea-outages==0.6.1",
+    "enea-outages==0.7.0",
     "zeroconf",
     "black",
     "ruff",
