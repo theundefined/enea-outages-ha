@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 from enea_outages.models import Outage, OutageType
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EntityCategory
+from homeassistant.const import MAX_LENGTH_STATE_STATE, EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -120,6 +120,18 @@ async def async_setup_entry(
         )
 
     async_add_entities(entities)
+
+
+def _summary(when: str, description: str) -> str:
+    """Build "when (description)", cutting the description to fit into a state.
+
+    Home Assistant replaces a longer state with "unknown". The full description stays in the
+    "outages" attribute.
+    """
+    summary = f"{when} ({description})"
+    if len(summary) <= MAX_LENGTH_STATE_STATE:
+        return summary
+    return f"{summary[: MAX_LENGTH_STATE_STATE - 2]}…)"
 
 
 class EneaOutagesLastUpdateSensor(SensorEntity):
@@ -260,8 +272,8 @@ class EneaOutagesSummarySensor(EneaOutagesBaseSensor):
             if next_outage.end_time:
                 same_day = next_outage.start_time and next_outage.start_time.date() == next_outage.end_time.date()
                 end_time_str = next_outage.end_time.strftime("%H:%M" if same_day else "%Y-%m-%d %H:%M")
-            return f"Od: {start_time_str} do: {end_time_str} ({next_outage.description})"
+            return _summary(f"Od: {start_time_str} do: {end_time_str}", next_outage.description)
         else:  # Unplanned
             current_outage = outages[0]
             end_time_str = current_outage.end_time.strftime("%Y-%m-%d %H:%M") if current_outage.end_time else "Nieznany"
-            return f"Do: {end_time_str} ({current_outage.description})"
+            return _summary(f"Do: {end_time_str}", current_outage.description)
