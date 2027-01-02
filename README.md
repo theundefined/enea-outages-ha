@@ -42,7 +42,7 @@ Integrację można zainstalować za pomocą HACS (Home Assistant Community Store
     *   Jeśli pozostawisz te pola puste, integracja będzie monitorować cały wybrany oddział.
 4.  Po skonfigurowaniu, dla podanej lokalizacji zostanie utworzone nowe urządzenie (np. "Enea Wyłączenia (Poznań, Wojska Polskiego)"). Urządzenie to będzie zawierać:
     *   Sensory z liczbą planowanych i nieplanowanych wyłączeń.
-    *   Sensory z podsumowaniem planowanych i nieplanowanych wyłączeń.
+    *   Sensory z podsumowaniem planowanych i nieplanowanych wyłączeń. Stan mieści się w limicie 255 znaków, więc długi opis jest skracany (`…`). Pełny opis jest w atrybucie `outages`.
     *   Sensor binarny wskazujący, czy jakakolwiek przerwa jest aktywna.
     *   Sensory diagnostyczne z czasem ostatniego udanego pobrania danych, osobno dla planowanych i nieplanowanych wyłączeń. Atrybuty `last_attempt`, `last_update_ok` i `last_error` opisują ostatnią próbę, także nieudaną.
 
@@ -71,7 +71,7 @@ This Home Assistant integration provides sensors to monitor planned and unplanne
 
 *   Monitor count of planned outages.
 *   Monitor count of unplanned outages.
-*   Provide summary of upcoming/current outages.
+*   Provide summary of upcoming/current outages. A long description is cut (`…`) to fit Home Assistant's 255 character state limit; the full text is in the `outages` attribute.
 *   Binary sensor indicating if any outage is currently active for the configured location. It is `unavailable` when the last update of planned or unplanned outages failed.
 *   Configurable scan intervals for planned and unplanned outages.
 *   Supports multiple locations (branches, areas, cities and streets).
